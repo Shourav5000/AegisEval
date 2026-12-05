@@ -1,0 +1,30 @@
+{
+  "family": "aegis-eval-task",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "256",
+  "memory": "512",
+  "executionRoleArn": "arn:aws:iam::695746119062:role/ecsTaskExecutionRole",
+  "containerDefinitions": [
+    {
+      "name": "aegis-eval",
+      "image": "695746119062.dkr.ecr.us-east-1.amazonaws.com/aegis-eval:latest",
+      "essential": true,
+      "secrets": [
+        {
+          "name": "ANTHROPIC_API_KEY",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:695746119062:secret:aegis-eval/anthropic-api-key-E8qaCI"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/aegis-eval",
+          "awslogs-region": "us-east-1",
+          "awslogs-stream-prefix": "ecs",
+          "awslogs-create-group": "true"
+        }
+      }
+    }
+  ]
+}
