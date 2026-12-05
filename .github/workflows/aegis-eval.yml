@@ -1,0 +1,112 @@
+name: AegisEval ECS Fargate Run
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+env:
+  AWS_REGION: us-east-1
+  ECR_REPOSITORY: aegis-eval
+  ECS_CLUSTER: aegis-eval-cluster
+  ECS_TASK_DEFINITION: aegis-eval-task:4
+  CONTAINER_NAME: aegis-eval
+  LOG_GROUP: /ecs/aegis-eval
+
+jobs:
+  build-and-run-eval:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecs-login@v2
+
+      - name: Build and push Docker image
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+        run: |
+          docker build -t "$ECR_REGISTRY/$ECR_REPOSITORY:latest" .
+          docker push "$ECR_REGISTRY/$ECR_REPOSITORY:latest"
+
+      - name: Run Fargate task and check exit code
+        run: |
+          set -euo pipefail
+
+          DEFAULT_VPC=$(aws ec2 describe-vpcs \
+            --filters "Name=is-default,Values=true" \
+            --query "Vpcs[0].VpcId" \
+            --output text \
+            --region "$AWS_REGION")
+
+          SUBNETS=$(aws ec2 describe-subnets \
+            --filters "Name=vpc-id,Values=$DEFAULT_VPC" \
+            --query "Subnets[*].SubnetId" \
+            --output text \
+            --region "$AWS_REGION" | tr '\t\n' ',' | sed 's/,$//')
+
+          SG=$(aws ec2 describe-security-groups \
+            --filters "Name=vpc-id,Values=$DEFAULT_VPC" "Name=group-name,Values=default" \
+            --query "SecurityGroups[0].GroupId" \
+            --output text \
+            --region "$AWS_REGION")
+
+          TASK_ARN=$(aws ecs run-task \
+            --cluster "$ECS_CLUSTER" \
+            --task-definition "$ECS_TASK_DEFINITION" \
+            --launch-type FARGATE \
+            --network-configuration "awsvpcConfiguration={subnets=[$SUBNETS],securityGroups=[$SG],assignPublicIp=ENABLED}" \
+            --region "$AWS_REGION" \
+            --query "tasks[0].taskArn" \
+            --output text)
+
+          echo "Started task: $TASK_ARN"
+          aws ecs wait tasks-stopped \
+            --cluster "$ECS_CLUSTER" \
+            --tasks "$TASK_ARN" \
+            --region "$AWS_REGION"
+
+          EXIT_CODE=$(aws ecs describe-tasks \
+            --cluster "$ECS_CLUSTER" \
+            --tasks "$TASK_ARN" \
+            --region "$AWS_REGION" \
+            --query "tasks[0].containers[?name=='$CONTAINER_NAME'].exitCode | [0]" \
+            --output text)
+
+          STOPPED_REASON=$(aws ecs describe-tasks \
+            --cluster "$ECS_CLUSTER" \
+            --tasks "$TASK_ARN" \
+            --region "$AWS_REGION" \
+            --query "tasks[0].stoppedReason" \
+            --output text)
+
+          LATEST_STREAM=$(aws logs describe-log-streams \
+            --log-group-name "$LOG_GROUP" \
+            --region "$AWS_REGION" \
+            --query "sort_by(logStreams, &lastEventTimestamp)[-1].logStreamName" \
+            --output text)
+
+          if [ -n "$LATEST_STREAM" ] && [ "$LATEST_STREAM" != "None" ]; then
+            echo "=== CloudWatch Logs ($LATEST_STREAM) ==="
+            aws logs get-log-events \
+              --log-group-name "$LOG_GROUP" \
+              --log-stream-name "$LATEST_STREAM" \
+              --region "$AWS_REGION" \
+              --query "events[*].message" \
+              --output text
+          fi
+
+          echo "Stopped reason: $STOPPED_REASON | Exit code: $EXIT_CODE"
+          if [ "$EXIT_CODE" != "0" ]; then
+            exit 1
+          fi
