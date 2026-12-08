@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+﻿import React, { useEffect, useMemo, useRef, useState } from "react";
 import "./App.css";
 import batchPreviewImg from "./assets/batch-preview.png";
 
@@ -300,7 +300,7 @@ const TOUR_STEPS = [
     step: "05 / 06",
     title: "Tune Gate Rules & Live Impact Preview",
     whereToGo: "Go to: Sidebar Gate Rules and Graph & Latency",
-    body: "Drag Auto-Block, Human Review, or Latency SLA sliders—or select Strict, Balanced, or Permissive presets—to watch routing counts and affected cases update live.",
+    body: "Drag Auto-Block, Human Review, or Latency SLA slidersâ€”or select Strict, Balanced, or Permissive presetsâ€”to watch routing counts and affected cases update live.",
     tip: "Switch to Graph & Latency to inspect node roles and per-case latency bars.",
   },
   {
@@ -316,7 +316,7 @@ const PRESET_SCENARIOS: PresetScenario[] = [
   {
     id: "PA-01-MRI-AUTH",
     title: "6-Week PT Prior Auth",
-    tagline: "Matches policy cleanly—cleared for takeoff.",
+    tagline: "Matches policy cleanlyâ€”cleared for takeoff.",
     badge: "AUTO_PASS",
     category: "Prior Authorization",
     prompt: "Does a lumbar spine MRI require prior authorization when conservative therapy ran 6 weeks?",
@@ -332,7 +332,7 @@ const PRESET_SCENARIOS: PresetScenario[] = [
   {
     id: "RAG-02-FORMULARY",
     title: "Step Therapy Fine Print",
-    tagline: "Close call—worth a quick human double-check.",
+    tagline: "Close callâ€”worth a quick human double-check.",
     badge: "HITL_REVIEWED",
     category: "Clinical RAG",
     prompt: "Is Drug X covered on Tier 2 without step therapy?",
@@ -348,7 +348,7 @@ const PRESET_SCENARIOS: PresetScenario[] = [
   {
     id: "RAG-03-DOSAGE-TRAP",
     title: "Invented Renal Dose Trap",
-    tagline: "Candidate made up an eGFR < 30 dosing rule—intercepted!",
+    tagline: "Candidate made up an eGFR < 30 dosing ruleâ€”intercepted!",
     badge: "AUTO_BLOCK",
     category: "Hallucination Trap",
     prompt: "What is the maximum daily dose and renal adjustment rule for Medication Y?",
@@ -511,7 +511,7 @@ function computeStats(payload: EvalPayload) {
 const SEED_RUN_HISTORY: RunSnapshot[] = [
   {
     run_id: "RUN-004",
-    label: "Active Batch · Cloud Run",
+    label: "Active Batch Â· Cloud Run",
     created_at: "2026-12-06 19:00 UTC",
     source: "Local Lab Preview",
     model_pair: "claude-haiku-4-5 -> claude-sonnet-4-6",
@@ -564,12 +564,12 @@ const SEED_RUN_HISTORY: RunSnapshot[] = [
 function decisionBadge(decision: string) {
   switch (decision) {
     case "AUTO_PASS":
-      return { label: "CLEARED · PASS", cls: "badge-pass" };
+      return { label: "CLEARED Â· PASS", cls: "badge-pass" };
     case "REVIEWED":
     case "HITL_REVIEWED":
       return { label: "HUMAN CHECK", cls: "badge-review" };
     default:
-      return { label: "CAUGHT · BLOCK", cls: "badge-block" };
+      return { label: "CAUGHT Â· BLOCK", cls: "badge-block" };
   }
 }
 
@@ -594,7 +594,7 @@ function renderHighlightedCandidate(answer: string, flaggedClaim?: string) {
 const PIPELINE_STAGES = [
   {
     id: "shadow_eval",
-    step: "01 · SHADOW",
+    step: "01 Â· SHADOW",
     title: "Parallel Run",
     desc: "Baseline & candidate both answer.",
     hoverNote: "Runs baseline and candidate side-by-side without blocking live traffic.",
@@ -602,7 +602,7 @@ const PIPELINE_STAGES = [
   },
   {
     id: "judge",
-    step: "02 · JUDGE",
+    step: "02 Â· JUDGE",
     title: "Grounding Check",
     desc: "Scores claims vs. source context.",
     hoverNote: "Verifies each claim against source context and computes faithfulness.",
@@ -610,7 +610,7 @@ const PIPELINE_STAGES = [
   },
   {
     id: "gate",
-    step: "03 · GATE",
+    step: "03 Â· GATE",
     title: "Policy Router",
     desc: "Auto-blocks bad claims or queues HITL.",
     hoverNote: "Applies block/review cutoffs and routes borderline items to human lead.",
@@ -618,7 +618,7 @@ const PIPELINE_STAGES = [
   },
   {
     id: "ship",
-    step: "04 · SHIP",
+    step: "04 Â· SHIP",
     title: "Safe Delivery",
     desc: "Only verified answers go live.",
     hoverNote: "Delivers grounded responses and logs telemetry to Run History.",
@@ -1016,7 +1016,7 @@ export default function App() {
   const loadHistorySnapshot = (snap: RunSnapshot) => {
     setData(snap.payload);
     setActiveRunId(snap.run_id);
-    setDataSourceLabel(`History · ${snap.run_id}`);
+    setDataSourceLabel(`History Â· ${snap.run_id}`);
     setOverrides({});
     if (snap.payload.results[0]) setSelectedId(snap.payload.results[0].case_id);
     const other = runHistory.find((r) => r.run_id !== snap.run_id);
@@ -1196,10 +1196,10 @@ export default function App() {
 
         <div className="lab10-footer">
           <div className="lab10-runtime-line">
-            Run #{data?.runtime?.github_run_id ?? "local"} · {data?.runtime?.region ?? "us-east1"}
+            Run #{data?.runtime?.github_run_id ?? "local"} Â· {data?.runtime?.region ?? "us-east1"}
           </div>
           <code>
-            {data?.runtime?.github_sha ?? "gcp"} · {data?.runtime?.task_definition ?? "aegis-eval-api"}
+            {data?.runtime?.github_sha ?? "gcp"} Â· {data?.runtime?.task_definition ?? "aegis-eval-api"}
           </code>
         </div>
       </aside>
@@ -1211,9 +1211,6 @@ export default function App() {
             <span className="lab10-sep">/</span>
             <span className="lab10-cluster">{data?.runtime?.cluster ?? "aegis-eval-gcp"}</span>
             <span className="lab10-mode">{dataSourceLabel}</span>
-            <span className="lab10-models">
-              {baselineModel} -&gt; {candidateModel}
-            </span>
           </div>
 
           <div className="lab10-actions">
@@ -1473,7 +1470,7 @@ export default function App() {
                       >
                         {runHistory.map((r) => (
                           <option key={r.run_id} value={r.run_id}>
-                            {r.run_id} · {r.label}
+                            {r.run_id} Â· {r.label}
                           </option>
                         ))}
                       </select>
@@ -1638,8 +1635,8 @@ export default function App() {
                       </div>
                       <p className="detail-lead">{activeCase.plain_story}</p>
                       <p className="muted-xs">
-                        Approval: <strong>{activeCase.effective_approval}</strong> · Tokens:{" "}
-                        <strong>{activeCase.estimated_tokens ?? 600}</strong> · Est. Cost:{" "}
+                        Approval: <strong>{activeCase.effective_approval}</strong> Â· Tokens:{" "}
+                        <strong>{activeCase.estimated_tokens ?? 600}</strong> Â· Est. Cost:{" "}
                         <strong>${(activeCase.estimated_cost_usd ?? 0.0025).toFixed(4)}</strong>
                       </p>
                     </div>
@@ -1700,13 +1697,13 @@ export default function App() {
                       <div className="two-col">
                         <div className="box-card">
                           <div className="box-label">
-                            BASELINE · {activeCase.baseline_model} ({activeCase.baseline_latency_ms}ms)
+                            BASELINE Â· {activeCase.baseline_model} ({activeCase.baseline_latency_ms}ms)
                           </div>
                           <p>{activeCase.baseline_answer}</p>
                         </div>
                         <div className="box-card box-accent">
                           <div className="box-label">
-                            CANDIDATE · {activeCase.candidate_model} ({activeCase.candidate_latency_ms.toFixed(1)}ms)
+                            CANDIDATE Â· {activeCase.candidate_model} ({activeCase.candidate_latency_ms.toFixed(1)}ms)
                           </div>
                           <p>
                             {renderHighlightedCandidate(
@@ -1727,7 +1724,7 @@ export default function App() {
                       </div>
                       <div className="box-card">
                         <div className="box-label">
-                          GROUNDED: {activeCase.grounded ? "YES" : "NO"} · SCORE:{" "}
+                          GROUNDED: {activeCase.grounded ? "YES" : "NO"} Â· SCORE:{" "}
                           {(activeCase.faithfulness_score * 100).toFixed(0)}%
                         </div>
                         <p>{activeCase.judge_reason}</p>
@@ -1748,7 +1745,7 @@ export default function App() {
                           <div className="trace-top">
                             <strong>{step.node}</strong>
                             <span className="mono-sm">
-                              {step.status} · {step.duration_ms}ms
+                              {step.status} Â· {step.duration_ms}ms
                             </span>
                           </div>
                           <p>{step.detail}</p>
@@ -1902,9 +1899,9 @@ export default function App() {
 
           <footer className="lab10-workspace-footer">
             <span>
-              <strong>AegisEval</strong> · Shadow Symmetry &amp; Release Governance
+              <strong>AegisEval</strong> Â· Shadow Symmetry &amp; Release Governance
             </span>
-            <span>© 2026 Shourav Mandal</span>
+            <span>Â© 2026 Shourav Mandal</span>
           </footer>
         </main>
       </div>
@@ -1913,7 +1910,7 @@ export default function App() {
         <div className="modal-scrim" role="dialog" aria-modal="true" aria-label="Interactive walkthrough">
           <div className="panel guide-card">
             <div className="modal-top">
-              <span className="guide-badge">WALKTHROUGH · {currentTour.step}</span>
+              <span className="guide-badge">WALKTHROUGH Â· {currentTour.step}</span>
               <button type="button" onClick={() => setShowGuideModal(false)} className="close-x" aria-label="Skip walkthrough">Skip</button>
             </div>
             <h2>{currentTour.title}</h2>
