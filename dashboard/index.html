@@ -3,26 +3,269 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="description"
-      content="AegisEval — Shadow Symmetry & LLM Release Governance Platform powered by LangGraph, FastAPI, and Google Cloud Run."
-    />
-    <meta name="theme-color" content="#0b0916" />
-    <title>AegisEval // Shadow Symmetry &amp; Release Governance</title>
-    <link
-      rel="icon"
-      type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 36 36' fill='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='4' y1='3' x2='32' y2='33' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%2322D3EE'/%3E%3Cstop offset='55%25' stop-color='%23818CF8'/%3E%3Cstop offset='100%25' stop-color='%23A855F7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='1' y='1' width='34' height='34' rx='10' fill='%23120F22' stroke='url(%23g)' stroke-width='1.6'/%3E%3Cpath d='M18 6.8L26.8 10.4V17.4C26.8 23.1 23.1 27.9 18 29.5C12.9 27.9 9.2 23.1 9.2 17.4V10.4L18 6.8Z' stroke='url(%23g)' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpath d='M13.5 18.4L16.4 21.3L22.6 15.1' stroke='%2334D399' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
-    />
+    <title>AegisEval // Shadow Telemetry &amp; Release Governance</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
       rel="stylesheet"
     />
+    <link rel="stylesheet" href="styles.css" />
   </head>
-  <body style="margin: 0; background-color: #0b0916; color: #f1f5f9;">
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+  <body>
+    <div class="bg-grid" aria-hidden="true"></div>
+
+    <!-- Top Telemetry Command Bar -->
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <div class="brand-group">
+          <div class="logo-wrap">
+            <div class="logo-shield" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z" />
+                <path d="M9 12l2 2 4-4" />
+              </svg>
+            </div>
+            <span class="live-dot" title="Telemetry stream online"></span>
+          </div>
+
+          <div>
+            <div class="brand-title-row">
+              <h1 class="brand-title">AEGISEVAL // TELEMETRY</h1>
+              <span class="env-pill" id="runtimeBadge">AWS ECS FARGATE • US-EAST-1</span>
+            </div>
+            <div class="runtime-meta" id="runtimeMeta">
+              cluster=<span>aegis-eval-cluster</span> task=<span>aegis-eval-task:4</span> sha=<span>827755d</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button id="replayBtn" class="btn btn-replay" type="button">▶ Stream Replay</button>
+          <button id="openModalBtn" class="btn btn-primary" type="button">+ Run Shadow Case</button>
+          <button id="importBtn" class="btn btn-ghost" type="button">Import JSON</button>
+          <input id="importInput" type="file" accept="application/json" hidden />
+          <button id="exportBtn" class="btn btn-ghost" type="button">Export JSON</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container main-shell">
+      <!-- Animated LangGraph Pipeline Topology -->
+      <section class="card topology-card">
+        <div class="section-head">
+          <div class="title-cluster">
+            <span class="section-kicker">LANGGRAPH EXECUTION TOPOLOGY</span>
+            <span class="mono-accent">[interactive node stream]</span>
+          </div>
+          <div class="stage-readout" id="stageReadout">
+            stage=<strong>judge</strong> • <span class="emerald">510.4ms</span> • structured_output(JudgeVerdict)
+          </div>
+        </div>
+
+        <div class="pipeline-grid" id="pipelineGrid">
+          <button class="pipeline-node" data-stage="shadow_eval" type="button">
+            <div class="node-top">
+              <span class="node-title">1. shadow_eval</span>
+              <span class="node-beacon cyan"></span>
+            </div>
+            <p class="node-sub">Haiku vs. Sonnet parallel inference</p>
+            <div class="node-flow-bar"></div>
+          </button>
+
+          <button class="pipeline-node active" data-stage="judge" type="button">
+            <div class="node-top">
+              <span class="node-title">2. judge</span>
+              <span class="node-beacon indigo"></span>
+            </div>
+            <p class="node-sub">Structured JudgeVerdict grounding audit</p>
+            <div class="node-flow-bar"></div>
+          </button>
+
+          <button class="pipeline-node" data-stage="gate" type="button">
+            <div class="node-top">
+              <span class="node-title">3. gate + HITL</span>
+              <span class="node-beacon emerald"></span>
+            </div>
+            <p class="node-sub">Policy threshold &amp; human interrupt()</p>
+            <div class="node-flow-bar"></div>
+          </button>
+        </div>
+      </section>
+
+      <!-- KPI Telemetry Strip -->
+      <section class="kpi-grid">
+        <article class="card kpi-card">
+          <div class="kpi-label">MEAN FAITHFULNESS</div>
+          <div class="kpi-value cyan" id="kpiFaithfulness">0.0%</div>
+          <div class="kpi-foot">Structured rubric grounding</div>
+        </article>
+
+        <article class="card kpi-card">
+          <div class="kpi-label">CONTEXT GROUNDING</div>
+          <div class="kpi-value emerald" id="kpiGrounding">0%</div>
+          <div class="kpi-foot" id="kpiGroundingSub">0/0 verified grounded</div>
+        </article>
+
+        <article class="card kpi-card">
+          <div class="kpi-label">CANDIDATE LATENCY</div>
+          <div class="kpi-value indigo" id="kpiLatency">0 ms</div>
+          <div class="kpi-foot">HITL SLA threshold: 2500 ms</div>
+        </article>
+
+        <article class="card kpi-card">
+          <div class="kpi-label">GATE ROUTING</div>
+          <div class="gate-counts">
+            <span class="emerald" id="kpiPass">PASS:0</span>
+            <span class="amber" id="kpiHitl">HITL:0</span>
+            <span class="rose" id="kpiBlock">BLK:0</span>
+          </div>
+          <div class="kpi-foot" id="kpiSync">Sync: live</div>
+        </article>
+      </section>
+
+      <!-- Interactive Graphs & Policy Engine -->
+      <section class="analytics-grid">
+        <!-- SVG Faithfulness & Trend Graph -->
+        <article class="card panel-card">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Faithfulness &amp; Trajectory Telemetry</h2>
+              <div class="threshold-legend">
+                <span class="rose">--- Block &lt;<span id="blockLegend">0.75</span></span> •
+                <span class="amber">--- HITL &lt;<span id="reviewLegend">0.90</span></span>
+              </div>
+            </div>
+            <div class="hover-pill" id="chartHoverReadout">Hover a bar to inspect</div>
+          </div>
+
+          <div class="svg-wrap">
+            <svg id="faithfulnessChart" viewBox="0 0 460 175" aria-label="Faithfulness score telemetry chart"></svg>
+          </div>
+        </article>
+
+        <!-- Latency Delta Bars & Live Policy Sliders -->
+        <article class="card panel-card">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Latency &amp; Gate Policy Engine</h2>
+              <div class="threshold-legend">
+                <span class="slate">■ Haiku Baseline</span> •
+                <span class="cyan">■ Sonnet Candidate</span>
+              </div>
+            </div>
+            <div class="preset-group">
+              <button class="btn-mini" data-preset="strict" type="button">STRICT</button>
+              <button class="btn-mini" data-preset="balanced" type="button">BALANCED</button>
+              <button class="btn-mini" data-preset="permissive" type="button">PERMISSIVE</button>
+            </div>
+          </div>
+
+          <div class="slider-grid">
+            <label class="slider-box">
+              <div class="slider-top">
+                <span>BLOCK &lt;</span>
+                <strong class="rose" id="blockValLabel">0.75</strong>
+              </div>
+              <input id="blockSlider" type="range" min="0.1" max="0.85" step="0.05" value="0.75" />
+            </label>
+
+            <label class="slider-box">
+              <div class="slider-top">
+                <span>HITL &lt;</span>
+                <strong class="amber" id="reviewValLabel">0.90</strong>
+              </div>
+              <input id="reviewSlider" type="range" min="0.6" max="0.99" step="0.01" value="0.9" />
+            </label>
+          </div>
+
+          <div class="latency-list" id="latencyBars"></div>
+        </article>
+      </section>
+
+      <!-- Filter & Search Controls -->
+      <section class="filter-bar">
+        <div class="status-tabs" id="statusTabs">
+          <button class="tab-pill active" data-status="ALL" type="button">ALL_CASES</button>
+          <button class="tab-pill" data-status="AUTO_PASS" type="button">AUTO_PASS</button>
+          <button class="tab-pill" data-status="REVIEWED" type="button">HITL_REVIEWED</button>
+          <button class="tab-pill" data-status="AUTO_BLOCK" type="button">AUTO_BLOCK</button>
+        </div>
+
+        <div class="search-controls">
+          <select id="categorySelect" class="tech-input" aria-label="Filter by category">
+            <option value="ALL">ALL_CATEGORIES</option>
+          </select>
+          <input
+            id="searchInput"
+            class="tech-input search-input"
+            type="text"
+            placeholder="Search case ID, category, prompt..."
+          />
+        </div>
+      </section>
+
+      <!-- Master-Detail Case Workbench -->
+      <section class="workbench-grid">
+        <div class="case-queue" id="caseQueue"></div>
+        <article class="card inspector-card" id="caseInspector"></article>
+      </section>
+    </main>
+
+    <!-- Inject Shadow Case Modal -->
+    <div class="modal-backdrop" id="runnerModal" hidden>
+      <form class="card modal-card" id="shadowCaseForm">
+        <div class="modal-head">
+          <h3>Inject Shadow Evaluation Case</h3>
+          <button type="button" class="close-btn" id="closeModalBtn" aria-label="Close modal">×</button>
+        </div>
+
+        <div class="form-row-2">
+          <label class="field-label">
+            CASE_ID
+            <input class="tech-input" id="customId" value="TC-05-CUSTOM" required />
+          </label>
+          <label class="field-label">
+            CATEGORY
+            <input class="tech-input" id="customCategory" value="Policy Grounding" required />
+          </label>
+        </div>
+
+        <label class="field-label">
+          PROMPT
+          <input class="tech-input" id="customPrompt" value="Can I exchange a size after 14 days?" required />
+        </label>
+
+        <label class="field-label">
+          REFERENCE_CONTEXT
+          <textarea class="tech-input" id="customContext" rows="2" required>Exchanges are supported within 30 days on unworn items with tags.</textarea>
+        </label>
+
+        <label class="field-label">
+          CANDIDATE_ANSWER
+          <textarea class="tech-input" id="customAnswer" rows="2" required>Yes, unworn items with tags can be exchanged within 30 days.</textarea>
+        </label>
+
+        <div class="form-slider-row">
+          <label class="field-label flex-1">
+            FAITHFULNESS: <strong class="cyan" id="customScoreLabel">0.92</strong>
+            <input id="customScore" type="range" min="0" max="1" step="0.01" value="0.92" />
+          </label>
+          <label class="checkbox-label">
+            <input id="customGrounded" type="checkbox" checked />
+            GROUNDED
+          </label>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="cancelModalBtn">CANCEL</button>
+          <button type="submit" class="btn btn-primary">RUN_CASE</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="toast" id="toast" hidden></div>
+
+    <script src="app.js"></script>
   </body>
 </html>
