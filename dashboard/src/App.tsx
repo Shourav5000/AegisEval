@@ -6,82 +6,105 @@ const API_BASE = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
 
 const NEAT_DEPTH_STYLES = `
   .lab10-shell {
-    gap: 18px;
+    max-width: 1540px;
+    margin: 0 auto;
+    padding: 20px 26px !important;
+    gap: 22px !important;
+    box-sizing: border-box;
   }
   .lab10-sidebar {
-    border: 1px solid rgba(129, 140, 248, 0.22);
-    border-radius: 16px;
+    padding: 20px 18px !important;
+    border: 1.5px solid rgba(129, 140, 248, 0.28) !important;
+    border-radius: 18px !important;
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.06),
-      0 14px 32px -12px rgba(4, 3, 12, 0.72);
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      0 18px 38px -12px rgba(3, 2, 10, 0.85) !important;
+  }
+  .lab10-main {
+    gap: 18px !important;
   }
   .lab10-topbar {
-    border: 1px solid rgba(148, 163, 184, 0.18);
-    border-radius: 14px;
-    padding: 12px 18px;
+    border: 1.5px solid rgba(148, 163, 184, 0.24) !important;
+    border-radius: 16px !important;
+    padding: 14px 22px !important;
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.05),
-      0 8px 22px -10px rgba(4, 3, 12, 0.65);
+      inset 0 1px 0 rgba(255, 255, 255, 0.07),
+      0 12px 28px -10px rgba(3, 2, 10, 0.78) !important;
   }
   .lab10-body {
-    padding: 18px 22px 24px;
-    gap: 16px;
+    padding: 24px 28px 28px !important;
+    gap: 20px !important;
+    border: 1.5px solid rgba(148, 163, 184, 0.18) !important;
+    border-radius: 18px !important;
+    background: rgba(15, 13, 30, 0.65);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.05),
+      0 20px 44px -16px rgba(2, 2, 8, 0.88) !important;
+  }
+  .home-layout {
+    gap: 20px !important;
   }
   .panel,
   .kpi-card,
   .box-card,
   .flow-node {
-    border: 1px solid rgba(148, 163, 184, 0.2) !important;
-    border-radius: 14px !important;
+    border: 1.5px solid rgba(148, 163, 184, 0.26) !important;
+    border-radius: 16px !important;
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.055),
-      0 10px 24px -12px rgba(5, 4, 15, 0.78) !important;
+      inset 0 1px 0 rgba(255, 255, 255, 0.075),
+      0 14px 30px -12px rgba(3, 2, 12, 0.85) !important;
   }
   .panel {
+    padding: 22px 26px !important;
+  }
+  .kpi-card {
     padding: 18px 20px !important;
   }
   .flow-node {
-    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    padding: 16px 18px !important;
+    transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
   }
   .flow-node:hover {
-    transform: translateY(-1px);
-    border-color: rgba(34, 211, 238, 0.45) !important;
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.08),
-      0 12px 26px -10px rgba(34, 211, 238, 0.18) !important;
-  }
-  .flow-node.active {
-    border-color: rgba(129, 140, 248, 0.65) !important;
+    transform: translateY(-2px);
+    border-color: rgba(34, 211, 238, 0.55) !important;
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.1),
-      0 0 0 1px rgba(129, 140, 248, 0.25),
-      0 12px 26px -10px rgba(99, 102, 241, 0.3) !important;
+      0 16px 32px -10px rgba(34, 211, 238, 0.22) !important;
+  }
+  .flow-node.active {
+    border-color: rgba(129, 140, 248, 0.78) !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.12),
+      0 0 0 1px rgba(129, 140, 248, 0.32),
+      0 16px 34px -10px rgba(99, 102, 241, 0.35) !important;
   }
   .sandbox-bar,
   .sandbox-ctx-row {
-    border: 1px solid rgba(129, 140, 248, 0.24) !important;
-    border-radius: 12px !important;
+    padding: 12px 16px !important;
+    border: 1.5px solid rgba(129, 140, 248, 0.3) !important;
+    border-radius: 14px !important;
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.05),
-      0 8px 20px -12px rgba(5, 4, 15, 0.75) !important;
+      inset 0 1px 0 rgba(255, 255, 255, 0.07),
+      0 12px 26px -12px rgba(3, 2, 12, 0.82) !important;
   }
   .btn-fx {
-    border-radius: 10px !important;
-    border: 1px solid rgba(148, 163, 184, 0.24);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    padding: 8px 14px !important;
+    border-radius: 11px !important;
+    border: 1.5px solid rgba(148, 163, 184, 0.28);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
   }
   .clean-table th,
   .clean-table td {
-    border-bottom: 1px solid rgba(148, 163, 184, 0.14) !important;
-    padding-top: 12px !important;
-    padding-bottom: 12px !important;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16) !important;
+    padding: 14px 12px !important;
   }
   .clean-table tbody tr:hover {
-    background: rgba(129, 140, 248, 0.06);
+    background: rgba(129, 140, 248, 0.07);
   }
   .lab10-workspace-footer {
-    border-top: 1px solid rgba(148, 163, 184, 0.16);
-    padding-top: 12px;
+    border-top: 1.5px solid rgba(148, 163, 184, 0.18);
+    padding: 16px 4px 2px !important;
+    margin-top: 6px;
   }
 `;
 
@@ -1138,27 +1161,6 @@ export default function App() {
             <span className="lab10-pill">{PRESET_SCENARIOS.length}</span>
           </button>
         </nav>
-
-        <div className="lab10-guide-box">
-          <div className="lab10-guide-head">Where to go</div>
-          <p>
-            1. Open <strong>Run History</strong> to compare or reload runs.
-            <br />
-            2. Open <strong>Case Inspector</strong> to inspect claims.
-            <br />
-            3. Tune <strong>Gate Rules</strong> to test cutoffs live.
-          </p>
-          <button
-            type="button"
-            onClick={() => {
-              setTourIndex(0);
-              setShowGuideModal(true);
-            }}
-            className="lab10-guide-trigger"
-          >
-            Open Pop-Up Guide
-          </button>
-        </div>
 
         <div className="lab10-footer">
           <div className="lab10-runtime-line">
