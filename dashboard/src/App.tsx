@@ -1958,4 +1958,19 @@ export default function App() {
               <label className="field-lbl">Category<input value={customCategory} onChange={(e) => setCustomCategory(e.target.value)} /></label>
             </div>
             <label className="field-lbl">Prompt<input value={customPrompt} onChange={(e) => setCustomPrompt(e.target.value)} required /></label>
-            <label className="field-lbl">Source Context<textarea rows={2} value={customContext} onChange={(e) => setCustomContext
+            <label className="field-lbl">Source Context<textarea rows={2} value={customContext} onChange={(e) => setCustomContext(e.target.value)} required /></label>
+            <label className="field-lbl">Candidate Answer<textarea rows={2} value={customAnswer} onChange={(e) => setCustomAnswer(e.target.value)} required /></label>
+            <div className="two-col">
+              <label className="field-lbl">Faithfulness ({customScore.toFixed(2)})<input type="range" min={0} max={1} step={0.01} value={customScore} onChange={(e) => setCustomScore(parseFloat(e.target.value))} /></label>
+              <label className="check-lbl"><input type="checkbox" checked={customGrounded} onChange={(e) => setCustomGrounded(e.target.checked)} /><span>Grounded in context</span></label>
+            </div>
+            <div className="modal-foot">
+              <button type="button" onClick={() => setShowRunnerModal(false)} className="btn-fx btn-ghost">Cancel</button>
+              <button type="submit" className="btn-fx btn-neon">Add Case</button>
+            </div>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+}
