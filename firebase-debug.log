@@ -1,0 +1,119 @@
+[debug] [2026-12-07T22:51:51.059Z] ----------------------------------------------------------------------
+[debug] [2026-12-07T22:51:51.062Z] Command:       C:\Program Files\nodejs\node.exe C:\Users\shour\AppData\Roaming\npm\node_modules\firebase-tools\lib\bin\firebase.js projects:addfirebase aegis-eval-gcp
+[debug] [2026-12-07T22:51:51.062Z] CLI Version:   15.38.1
+[debug] [2026-12-07T22:51:51.062Z] Platform:      win32
+[debug] [2026-12-07T22:51:51.063Z] Node Version:  v24.12.0
+[debug] [2026-12-07T22:51:51.063Z] Detected Agent: unknown
+[debug] [2026-12-07T22:51:51.063Z] Time:          Mon Dec 07 2026 17:51:51 GMT-0500 (Eastern Standard Time)
+[debug] [2026-12-07T22:51:51.063Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2026-12-07T22:51:51.281Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-12-07T22:51:51.281Z] > authorizing via signed-in user (shourav.mandal@gmail.com)
+[debug] [2026-12-07T22:51:51.298Z] Checked if tokens are valid: true, expires at: 1796687164256
+[debug] [2026-12-07T22:51:51.298Z] Checked if tokens are valid: true, expires at: 1796687164256
+[debug] [2026-12-07T22:51:51.299Z] >>> [apiv2][query] POST https://firebase.googleapis.com/v1beta1/projects/aegis-eval-gcp:addFirebase [none]
+[debug] [2026-12-07T22:51:51.770Z] <<< [apiv2][status] POST https://firebase.googleapis.com/v1beta1/projects/aegis-eval-gcp:addFirebase 403
+[debug] [2026-12-07T22:51:51.770Z] <<< [apiv2][body] POST https://firebase.googleapis.com/v1beta1/projects/aegis-eval-gcp:addFirebase {"error":{"code":403,"message":"The caller does not have permission","status":"PERMISSION_DENIED"}}
+[debug] [2026-12-07T22:51:51.771Z] Request to https://firebase.googleapis.com/v1beta1/projects/aegis-eval-gcp:addFirebase had HTTP Error: 403, The caller does not have permission
+[debug] [2026-12-07T22:51:51.775Z] FirebaseError: Request to https://firebase.googleapis.com/v1beta1/projects/aegis-eval-gcp:addFirebase had HTTP Error: 403, The caller does not have permission
+    at responseToError (C:\Users\shour\AppData\Roaming\npm\node_modules\firebase-tools\lib\responseToError.js:53:12)
+    at RetryOperation._fn (C:\Users\shour\AppData\Roaming\npm\node_modules\firebase-tools\lib\apiv2.js:470:77)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+[error] 
+[error] Error: Failed to add Firebase to Google Cloud Platform project. See firebase-debug.log for more info.
+[debug] [2026-12-07T22:51:54.018Z] ----------------------------------------------------------------------
+[debug] [2026-12-07T22:51:54.020Z] Command:       C:\Program Files\nodejs\node.exe C:\Users\shour\AppData\Roaming\npm\node_modules\firebase-tools\lib\bin\firebase.js deploy --only hosting --project aegis-eval-gcp
+[debug] [2026-12-07T22:51:54.021Z] CLI Version:   15.38.1
+[debug] [2026-12-07T22:51:54.021Z] Platform:      win32
+[debug] [2026-12-07T22:51:54.021Z] Node Version:  v24.12.0
+[debug] [2026-12-07T22:51:54.021Z] Detected Agent: unknown
+[debug] [2026-12-07T22:51:54.022Z] Time:          Mon Dec 07 2026 17:51:54 GMT-0500 (Eastern Standard Time)
+[debug] [2026-12-07T22:51:54.022Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2026-12-07T22:51:56.722Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-12-07T22:51:56.723Z] > authorizing via signed-in user (shourav.mandal@gmail.com)
+[debug] [2026-12-07T22:51:56.723Z] [iam] checking project aegis-eval-gcp for permissions ["firebase.projects.get","firebasehosting.sites.update"]
+[debug] [2026-12-07T22:51:56.741Z] Checked if tokens are valid: true, expires at: 1796687164256
+[debug] [2026-12-07T22:51:56.741Z] Checked if tokens are valid: true, expires at: 1796687164256
+[debug] [2026-12-07T22:51:56.743Z] >>> [apiv2][query] POST https://cloudresourcemanager.googleapis.com/v1/projects/aegis-eval-gcp:testIamPermissions [none]
+[debug] [2026-12-07T22:51:56.743Z] >>> [apiv2][(partial)header] POST https://cloudresourcemanager.googleapis.com/v1/projects/aegis-eval-gcp:testIamPermissions  x-goog-user-project=aegis-eval-gcp
+[debug] [2026-12-07T22:51:56.743Z] >>> [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/aegis-eval-gcp:testIamPermissions {"permissions":["firebase.projects.get","firebasehosting.sites.update"]}
+[debug] [2026-12-07T22:51:56.998Z] <<< [apiv2][status] POST https://cloudresourcemanager.googleapis.com/v1/projects/aegis-eval-gcp:testIamPermissions 200
+[debug] [2026-12-07T22:51:56.998Z] <<< [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/aegis-eval-gcp:testIamPermissions {"permissions":["firebase.projects.get","firebasehosting.sites.update"]}
+[debug] [2026-12-07T22:51:57.002Z] Checked if tokens are valid: true, expires at: 1796687164256
+[debug] [2026-12-07T22:51:57.003Z] Checked if tokens are valid: true, expires at: 1796687164256
+[debug] [2026-12-07T22:51:57.003Z] >>> [apiv2][query] GET https://firebase.googleapis.com/v1beta1/projects/aegis-eval-gcp [none]
+[debug] [2026-12-07T22:51:57.299Z] <<< [apiv2][status] GET https://firebase.googleapis.com/v1beta1/projects/aegis-eval-gcp 404
+[debug] [2026-12-07T22:51:57.300Z] <<< [apiv2][body] GET https://firebase.googleapis.com/v1beta1/projects/aegis-eval-gcp {"error":{"code":404,"message":"Requested entity was not found.","status":"NOT_FOUND"}}
+[debug] [2026-12-07T22:51:57.301Z] Couldn't get project info from firedata for aegis-eval-gcp, trying resource manager. Original error: FirebaseError: Request to https://firebase.googleapis.com/v1beta1/projects/aegis-eval-gcp had HTTP Error: 404, Requested entity was not found.
+[debug] [2026-12-07T22:51:57.305Z] Checked if tokens are valid: true, expires at: 1796687164256
+[debug] [2026-12-07T22:51:57.306Z] Checked if tokens are valid: true, expires at: 1796687164256
+[debug] [2026-12-07T22:51:57.306Z] >>> [apiv2][query] GET https://cloudresourcemanager.googleapis.com/v1/projects/aegis-eval-gcp [none]
+[debug] [2026-12-07T22:51:57.425Z] <<< [apiv2][status] GET https://cloudresourcemanager.googleapis.com/v1/projects/aegis-eval-gcp 200
+[debug] [2026-12-07T22:51:57.425Z] <<< [apiv2][body] GET https://cloudresourcemanager.googleapis.com/v1/projects/aegis-eval-gcp {"projectNumber":"874489479640","projectId":"aegis-eval-gcp","lifecycleState":"ACTIVE","name":"AegisEval","createTime":"2026-12-07T17:37:06.758Z","parent":{"type":"organization","id":"932829700505"}}
+[debug] [2026-12-07T22:51:57.425Z] the default site does not exist on the Firebase project; asking Hosting.
+[debug] [2026-12-07T22:51:57.426Z] Checked if tokens are valid: true, expires at: 1796687164256
+[debug] [2026-12-07T22:51:57.426Z] Checked if tokens are valid: true, expires at: 1796687164256
+[debug] [2026-12-07T22:51:57.426Z] >>> [apiv2][query] GET https://firebasehosting.googleapis.com/v1beta1/projects/aegis-eval-gcp/sites pageToken=&pageSize=10
+[debug] [2026-12-07T22:51:58.037Z] <<< [apiv2][status] GET https://firebasehosting.googleapis.com/v1beta1/projects/aegis-eval-gcp/sites 200
+[debug] [2026-12-07T22:51:58.037Z] <<< [apiv2][body] GET https://firebasehosting.googleapis.com/v1beta1/projects/aegis-eval-gcp/sites {}
+[info] i  No Hosting site detected. 
+[debug] [2026-12-07T22:51:58.041Z] Checked if tokens are valid: true, expires at: 1796687164256
+[debug] [2026-12-07T22:51:58.041Z] Checked if tokens are valid: true, expires at: 1796687164256
+[debug] [2026-12-07T22:51:58.042Z] >>> [apiv2][query] GET https://cloudresourcemanager.googleapis.com/v1/projects/aegis-eval-gcp [none]
+[debug] [2026-12-07T22:51:58.162Z] <<< [apiv2][status] GET https://cloudresourcemanager.googleapis.com/v1/projects/aegis-eval-gcp 200
+[debug] [2026-12-07T22:51:58.163Z] <<< [apiv2][body] GET https://cloudresourcemanager.googleapis.com/v1/projects/aegis-eval-gcp {"projectNumber":"874489479640","projectId":"aegis-eval-gcp","lifecycleState":"ACTIVE","name":"AegisEval","createTime":"2026-12-07T17:37:06.758Z","parent":{"type":"organization","id":"932829700505"}}
+[debug] [2026-12-07T22:51:58.163Z] Checked if tokens are valid: true, expires at: 1796687164256
+[debug] [2026-12-07T22:51:58.163Z] Checked if tokens are valid: true, expires at: 1796687164256
+[debug] [2026-12-07T22:51:58.164Z] >>> [apiv2][query] POST https://firebasehosting.googleapis.com/v1beta1/projects/874489479640/sites siteId=aegis-eval-gcp&validateOnly=true
+[debug] [2026-12-07T22:51:58.164Z] >>> [apiv2][body] POST https://firebasehosting.googleapis.com/v1beta1/projects/874489479640/sites {"appId":""}
+[debug] [2026-12-07T22:51:58.935Z] <<< [apiv2][status] POST https://firebasehosting.googleapis.com/v1beta1/projects/874489479640/sites 200
+[debug] [2026-12-07T22:51:58.935Z] <<< [apiv2][body] POST https://firebasehosting.googleapis.com/v1beta1/projects/874489479640/sites {"name":"projects/874489479640/sites/aegis-eval-gcp","defaultUrl":"https://aegis-eval-gcp.web.app","type":"DEFAULT_SITE"}
+[debug] [2026-12-07T22:56:15.378Z] ----------------------------------------------------------------------
+[debug] [2026-12-07T22:56:15.381Z] Command:       C:\Program Files\nodejs\node.exe C:\Users\shour\AppData\Roaming\npm\node_modules\firebase-tools\lib\bin\firebase.js deploy --only hosting:aegis-eval-gcp --project aegis-eval-gcp
+[debug] [2026-12-07T22:56:15.381Z] CLI Version:   15.38.1
+[debug] [2026-12-07T22:56:15.381Z] Platform:      win32
+[debug] [2026-12-07T22:56:15.381Z] Node Version:  v24.12.0
+[debug] [2026-12-07T22:56:15.381Z] Detected Agent: unknown
+[debug] [2026-12-07T22:56:15.381Z] Time:          Mon Dec 07 2026 17:56:15 GMT-0500 (Eastern Standard Time)
+[debug] [2026-12-07T22:56:15.381Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2026-12-07T22:56:17.822Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-12-07T22:56:17.822Z] > authorizing via signed-in user (shourav.mandal@gmail.com)
+[debug] [2026-12-07T22:56:17.822Z] [iam] checking project aegis-eval-gcp for permissions ["firebase.projects.get","firebasehosting.sites.update"]
+[debug] [2026-12-07T22:56:17.835Z] Checked if tokens are valid: true, expires at: 1796687164256
+[debug] [2026-12-07T22:56:17.835Z] Checked if tokens are valid: true, expires at: 1796687164256
+[debug] [2026-12-07T22:56:17.836Z] >>> [apiv2][query] POST https://cloudresourcemanager.googleapis.com/v1/projects/aegis-eval-gcp:testIamPermissions [none]
+[debug] [2026-12-07T22:56:17.836Z] >>> [apiv2][(partial)header] POST https://cloudresourcemanager.googleapis.com/v1/projects/aegis-eval-gcp:testIamPermissions  x-goog-user-project=aegis-eval-gcp
+[debug] [2026-12-07T22:56:17.837Z] >>> [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/aegis-eval-gcp:testIamPermissions {"permissions":["firebase.projects.get","firebasehosting.sites.update"]}
+[debug] [2026-12-07T22:56:18.075Z] <<< [apiv2][status] POST https://cloudresourcemanager.googleapis.com/v1/projects/aegis-eval-gcp:testIamPermissions 200
+[debug] [2026-12-07T22:56:18.076Z] <<< [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/aegis-eval-gcp:testIamPermissions {"permissions":["firebase.projects.get","firebasehosting.sites.update"]}
+[debug] [2026-12-07T22:56:18.080Z] Checked if tokens are valid: true, expires at: 1796687164256
+[debug] [2026-12-07T22:56:18.080Z] Checked if tokens are valid: true, expires at: 1796687164256
+[debug] [2026-12-07T22:56:18.080Z] >>> [apiv2][query] GET https://firebase.googleapis.com/v1beta1/projects/aegis-eval-gcp [none]
+[debug] [2026-12-07T22:56:18.416Z] <<< [apiv2][status] GET https://firebase.googleapis.com/v1beta1/projects/aegis-eval-gcp 404
+[debug] [2026-12-07T22:56:18.416Z] <<< [apiv2][body] GET https://firebase.googleapis.com/v1beta1/projects/aegis-eval-gcp {"error":{"code":404,"message":"Requested entity was not found.","status":"NOT_FOUND"}}
+[debug] [2026-12-07T22:56:18.418Z] Couldn't get project info from firedata for aegis-eval-gcp, trying resource manager. Original error: FirebaseError: Request to https://firebase.googleapis.com/v1beta1/projects/aegis-eval-gcp had HTTP Error: 404, Requested entity was not found.
+[debug] [2026-12-07T22:56:18.422Z] Checked if tokens are valid: true, expires at: 1796687164256
+[debug] [2026-12-07T22:56:18.423Z] Checked if tokens are valid: true, expires at: 1796687164256
+[debug] [2026-12-07T22:56:18.423Z] >>> [apiv2][query] GET https://cloudresourcemanager.googleapis.com/v1/projects/aegis-eval-gcp [none]
+[debug] [2026-12-07T22:56:18.537Z] <<< [apiv2][status] GET https://cloudresourcemanager.googleapis.com/v1/projects/aegis-eval-gcp 200
+[debug] [2026-12-07T22:56:18.537Z] <<< [apiv2][body] GET https://cloudresourcemanager.googleapis.com/v1/projects/aegis-eval-gcp {"projectNumber":"874489479640","projectId":"aegis-eval-gcp","lifecycleState":"ACTIVE","name":"AegisEval","createTime":"2026-12-07T17:37:06.758Z","parent":{"type":"organization","id":"932829700505"}}
+[debug] [2026-12-07T22:56:18.537Z] the default site does not exist on the Firebase project; asking Hosting.
+[debug] [2026-12-07T22:56:18.538Z] Checked if tokens are valid: true, expires at: 1796687164256
+[debug] [2026-12-07T22:56:18.538Z] Checked if tokens are valid: true, expires at: 1796687164256
+[debug] [2026-12-07T22:56:18.538Z] >>> [apiv2][query] GET https://firebasehosting.googleapis.com/v1beta1/projects/aegis-eval-gcp/sites pageToken=&pageSize=10
+[debug] [2026-12-07T22:56:19.307Z] <<< [apiv2][status] GET https://firebasehosting.googleapis.com/v1beta1/projects/aegis-eval-gcp/sites 200
+[debug] [2026-12-07T22:56:19.308Z] <<< [apiv2][body] GET https://firebasehosting.googleapis.com/v1beta1/projects/aegis-eval-gcp/sites {}
+[info] i  No Hosting site detected. 
+[debug] [2026-12-07T22:56:19.311Z] Checked if tokens are valid: true, expires at: 1796687164256
+[debug] [2026-12-07T22:56:19.311Z] Checked if tokens are valid: true, expires at: 1796687164256
+[debug] [2026-12-07T22:56:19.311Z] >>> [apiv2][query] GET https://cloudresourcemanager.googleapis.com/v1/projects/aegis-eval-gcp [none]
+[debug] [2026-12-07T22:56:19.415Z] <<< [apiv2][status] GET https://cloudresourcemanager.googleapis.com/v1/projects/aegis-eval-gcp 200
+[debug] [2026-12-07T22:56:19.415Z] <<< [apiv2][body] GET https://cloudresourcemanager.googleapis.com/v1/projects/aegis-eval-gcp {"projectNumber":"874489479640","projectId":"aegis-eval-gcp","lifecycleState":"ACTIVE","name":"AegisEval","createTime":"2026-12-07T17:37:06.758Z","parent":{"type":"organization","id":"932829700505"}}
+[debug] [2026-12-07T22:56:19.416Z] Checked if tokens are valid: true, expires at: 1796687164256
+[debug] [2026-12-07T22:56:19.416Z] Checked if tokens are valid: true, expires at: 1796687164256
+[debug] [2026-12-07T22:56:19.416Z] >>> [apiv2][query] POST https://firebasehosting.googleapis.com/v1beta1/projects/874489479640/sites siteId=aegis-eval-gcp&validateOnly=true
+[debug] [2026-12-07T22:56:19.416Z] >>> [apiv2][body] POST https://firebasehosting.googleapis.com/v1beta1/projects/874489479640/sites {"appId":""}
+[debug] [2026-12-07T22:56:20.092Z] <<< [apiv2][status] POST https://firebasehosting.googleapis.com/v1beta1/projects/874489479640/sites 200
+[debug] [2026-12-07T22:56:20.093Z] <<< [apiv2][body] POST https://firebasehosting.googleapis.com/v1beta1/projects/874489479640/sites {"name":"projects/874489479640/sites/aegis-eval-gcp","defaultUrl":"https://aegis-eval-gcp.web.app","type":"DEFAULT_SITE"}
