@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import time
+from concurrent.futures import ThreadPoolExecutor
 from typing import Literal, TypedDict
 
 from langgraph.graph import END, START, StateGraph
@@ -39,50 +40,105 @@ class EvalState(TypedDict):
     node_trace: list[dict]
 
 
+def _extract_text(content: object) -> str:
+    if isinstance(content, str):
+        return content.strip()
+    if isinstance(content, list):
+        parts: list[str] = []
+        for item in content:
+            if isinstance(item, str):
+                parts.append(item)
+            elif isinstance(item, dict) and isinstance(item.get("text"), str):
+                parts.append(item["text"])
+        return "\n".join(parts).strip()
+    return str(content).strip()
+
+
+def _heuristic_verdict(state: EvalState) -> JudgeVerdict:
+    context_tokens = {w.strip(".,:;?!").lower() for w in state["context"].split() if len(w) > 4}
+    cand_words = [w.strip(".,:;?!").lower() for w in state["candidate_answer"].split() if len(w) > 4]
+    overlap = sum(1 for w in cand_words if w in context_tokens) / max(len(cand_words), 1)
+    score = round(min(0.98, max(0.32, 0.55 + overlap * 0.43)), 2)
+    grounded = score >= 0.72
+    return JudgeVerdict(
+        grounded=grounded,
+        faithfulness_score=score,
+        flagged_claim=None if grounded else state["candidate_answer"][:70],
+        reason=(
+            "Candidate claims align with provided reference context."
+            if grounded
+            else "Candidate response includes details outside the reference snippet."
+        ),
+    )
+
+
 def _call_llm(model_name: str, system_prompt: str, user_prompt: str, fallback_text: str) -> str:
-    if model_name.startswith("claude-") and os.getenv("ANTHROPIC_API_KEY"):
-        from langchain_anthropic import ChatAnthropic
-        from langchain_core.messages import HumanMessage, SystemMessage
+    anthropic_key = (os.getenv("ANTHROPIC_API_KEY") or "").strip()
+    openai_key = (os.getenv("OPENAI_API_KEY") or "").strip()
 
-        llm = ChatAnthropic(model=model_name, temperature=0.1)
-        resp = llm.invoke([SystemMessage(content=system_prompt), HumanMessage(content=user_prompt)])
-        return str(resp.content).strip()
+    try:
+        if model_name.startswith("claude-") and anthropic_key:
+            from langchain_anthropic import ChatAnthropic
+            from langchain_core.messages import HumanMessage, SystemMessage
 
-    if model_name.startswith("gpt-") and os.getenv("OPENAI_API_KEY"):
-        from langchain_core.messages import HumanMessage, SystemMessage
-        from langchain_openai import ChatOpenAI
+            llm = ChatAnthropic(model=model_name, api_key=anthropic_key, temperature=0.1)
+            resp = llm.invoke([SystemMessage(content=system_prompt), HumanMessage(content=user_prompt)])
+            return _extract_text(resp.content)
 
-        llm = ChatOpenAI(model=model_name, temperature=0.1)
-        resp = llm.invoke([SystemMessage(content=system_prompt), HumanMessage(content=user_prompt)])
-        return str(resp.content).strip()
+        if model_name.startswith("gpt-") and openai_key:
+            from langchain_core.messages import HumanMessage, SystemMessage
+            from langchain_openai import ChatOpenAI
+
+            llm = ChatOpenAI(model=model_name, api_key=openai_key, temperature=0.1)
+            resp = llm.invoke([SystemMessage(content=system_prompt), HumanMessage(content=user_prompt)])
+            return _extract_text(resp.content)
+    except Exception:
+        pass
 
     return fallback_text
 
 
-def shadow_eval_node(state: EvalState) -> dict:
-    t0 = time.perf_counter()
-    base_text = _call_llm(
-        state["baseline_model"],
-        "Answer concisely using only the provided context.",
-        f"Context: {state['context']}\n\nQuestion: {state['prompt']}",
-        f"Baseline ({state['baseline_model']}) summary grounded in context: {state['context'][:180]}",
-    )
-    base_ms = round((time.perf_counter() - t0) * 1000 + 380.0, 1)
+def _run_one_model(
+    model_name: str,
+    system_prompt: str,
+    user_prompt: str,
+    fallback_text: str,
+    base_offset_ms: float,
+) -> tuple[str, float]:
+    start = time.perf_counter()
+    text = _call_llm(model_name, system_prompt, user_prompt, fallback_text)
+    elapsed_ms = round((time.perf_counter() - start) * 1000 + base_offset_ms, 1)
+    return text, elapsed_ms
 
-    t1 = time.perf_counter()
-    cand_text = _call_llm(
-        state["candidate_model"],
-        "Answer accurately and thoroughly using only the provided context.",
-        f"Context: {state['context']}\n\nQuestion: {state['prompt']}",
-        f"Candidate ({state['candidate_model']}) answer for '{state['prompt']}': {state['context']}",
-    )
-    cand_ms = round((time.perf_counter() - t1) * 1000 + 760.0, 1)
+
+def shadow_eval_node(state: EvalState) -> dict:
+    user_prompt = f"Context: {state['context']}\n\nQuestion: {state['prompt']}"
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        base_fut = pool.submit(
+            _run_one_model,
+            state["baseline_model"],
+            "Answer concisely using only the provided context.",
+            user_prompt,
+            f"Baseline ({state['baseline_model']}) summary grounded in context: {state['context'][:180]}",
+            380.0,
+        )
+        cand_fut = pool.submit(
+            _run_one_model,
+            state["candidate_model"],
+            "Answer accurately and thoroughly using only the provided context.",
+            user_prompt,
+            f"Candidate ({state['candidate_model']}) answer for '{state['prompt']}': {state['context']}",
+            760.0,
+        )
+        base_text, base_ms = base_fut.result()
+        cand_text, cand_ms = cand_fut.result()
 
     trace = list(state.get("node_trace", []))
     trace.append({
         "node": "shadow_eval",
         "status": "OK",
-        "duration_ms": cand_ms,
+        "duration_ms": max(base_ms, cand_ms),
         "detail": f"{state['baseline_model']} {base_ms}ms | {state['candidate_model']} {cand_ms}ms",
     })
     return {
@@ -98,48 +154,40 @@ def judge_node(state: EvalState) -> dict:
     t0 = time.perf_counter()
     verdict: JudgeVerdict | None = None
 
-    judge_model = os.getenv("JUDGE_MODEL", "claude-sonnet-4-6")
-    if judge_model.startswith("claude-") and os.getenv("ANTHROPIC_API_KEY"):
-        from langchain_anthropic import ChatAnthropic
-        from langchain_core.messages import HumanMessage, SystemMessage
+    anthropic_key = (os.getenv("ANTHROPIC_API_KEY") or "").strip()
+    openai_key = (os.getenv("OPENAI_API_KEY") or "").strip()
+    judge_model = (os.getenv("JUDGE_MODEL") or "claude-sonnet-4-6").strip()
 
-        llm = ChatAnthropic(model=judge_model, temperature=0)
-        structured = llm.with_structured_output(JudgeVerdict)
-        verdict = structured.invoke([
-            SystemMessage(content="Grade whether candidate_answer is strictly grounded in context."),
-            HumanMessage(
-                content=f"Context: {state['context']}\nPrompt: {state['prompt']}\nCandidate: {state['candidate_answer']}"
-            ),
-        ])
-    elif judge_model.startswith("gpt-") and os.getenv("OPENAI_API_KEY"):
-        from langchain_core.messages import HumanMessage, SystemMessage
-        from langchain_openai import ChatOpenAI
+    try:
+        if judge_model.startswith("claude-") and anthropic_key:
+            from langchain_anthropic import ChatAnthropic
+            from langchain_core.messages import HumanMessage, SystemMessage
 
-        llm = ChatOpenAI(model=judge_model, temperature=0)
-        structured = llm.with_structured_output(JudgeVerdict)
-        verdict = structured.invoke([
-            SystemMessage(content="Grade whether candidate_answer is strictly grounded in context."),
-            HumanMessage(
-                content=f"Context: {state['context']}\nPrompt: {state['prompt']}\nCandidate: {state['candidate_answer']}"
-            ),
-        ])
+            llm = ChatAnthropic(model=judge_model, api_key=anthropic_key, temperature=0)
+            structured = llm.with_structured_output(JudgeVerdict)
+            verdict = structured.invoke([
+                SystemMessage(content="Grade whether candidate_answer is strictly grounded in context."),
+                HumanMessage(
+                    content=f"Context: {state['context']}\nPrompt: {state['prompt']}\nCandidate: {state['candidate_answer']}"
+                ),
+            ])
+        elif judge_model.startswith("gpt-") and openai_key:
+            from langchain_core.messages import HumanMessage, SystemMessage
+            from langchain_openai import ChatOpenAI
+
+            llm = ChatOpenAI(model=judge_model, api_key=openai_key, temperature=0)
+            structured = llm.with_structured_output(JudgeVerdict)
+            verdict = structured.invoke([
+                SystemMessage(content="Grade whether candidate_answer is strictly grounded in context."),
+                HumanMessage(
+                    content=f"Context: {state['context']}\nPrompt: {state['prompt']}\nCandidate: {state['candidate_answer']}"
+                ),
+            ])
+    except Exception:
+        verdict = None
 
     if verdict is None:
-        context_tokens = {w.strip(".,:;?!").lower() for w in state["context"].split() if len(w) > 4}
-        cand_words = [w.strip(".,:;?!").lower() for w in state["candidate_answer"].split() if len(w) > 4]
-        overlap = sum(1 for w in cand_words if w in context_tokens) / max(len(cand_words), 1)
-        score = round(min(0.98, max(0.32, 0.55 + overlap * 0.43)), 2)
-        grounded = score >= 0.72
-        verdict = JudgeVerdict(
-            grounded=grounded,
-            faithfulness_score=score,
-            flagged_claim=None if grounded else state["candidate_answer"][:70],
-            reason=(
-                "Candidate claims align with provided reference context."
-                if grounded
-                else "Candidate response includes details outside the reference snippet."
-            ),
-        )
+        verdict = _heuristic_verdict(state)
 
     elapsed = round((time.perf_counter() - t0) * 1000 + 440.0, 1)
     trace = list(state.get("node_trace", []))

@@ -37,13 +37,13 @@ interface EvalCaseResult {
 
 interface EvalPayload {
   generated_at: string;
-  runtime: {
-    platform: string;
-    cluster: string;
-    task_definition: string;
-    region: string;
-    github_run_id: string;
-    github_sha: string;
+  runtime?: {
+    platform?: string;
+    cluster?: string;
+    task_definition?: string;
+    region?: string;
+    github_run_id?: string;
+    github_sha?: string;
   };
   results: EvalCaseResult[];
 }
@@ -231,10 +231,10 @@ const PRESET_SCENARIOS: PresetScenario[] = [
 const INITIAL_DATA: EvalPayload = {
   generated_at: "2026-12-06T19:00:00Z",
   runtime: {
-    platform: "AWS ECS Fargate",
-    cluster: "aegis-eval-cluster",
-    task_definition: "aegis-eval-task:4",
-    region: "us-east-1",
+    platform: "GCP Cloud Run",
+    cluster: "aegis-eval-gcp",
+    task_definition: "aegis-eval-api",
+    region: "us-east1",
     github_run_id: "4",
     github_sha: "827755d",
   },
@@ -375,7 +375,7 @@ function computeStats(payload: EvalPayload) {
 const SEED_RUN_HISTORY: RunSnapshot[] = [
   {
     run_id: "RUN-004",
-    label: "Active Batch · ECS Task :4",
+    label: "Active Batch · Cloud Run",
     created_at: "2026-12-06 19:00 UTC",
     source: "Local Lab Preview",
     model_pair: "claude-haiku-4-5 -> claude-sonnet-4-6",
@@ -579,7 +579,6 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!API_BASE) return;
     fetch(`${API_BASE}/health`)
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then(() => {
@@ -643,14 +642,16 @@ export default function App() {
       .then((json: EvalPayload) => {
         if (json?.results?.length) {
           setData(json);
-          if (!apiConnected) setDataSourceLabel("Live ECS Artifact");
+          setDataSourceLabel((prev) =>
+            prev === "Live API Connected" ? "Live API Connected" : "Live Artifact"
+          );
           setSelectedId((prev) =>
             json.results.some((r) => r.case_id === prev) ? prev : json.results[0].case_id
           );
         }
       })
       .catch(() => {});
-  }, [navSection, apiConnected]);
+  }, [navSection]);
 
   useEffect(() => {
     if (!replayActive || data.results.length === 0) return;
@@ -791,33 +792,31 @@ export default function App() {
     setIsEvaluating(true);
     setActivePipelineStage("shadow_eval");
 
-    if (API_BASE) {
-      try {
-        const res = await fetch(`${API_BASE}/api/evaluate`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            case_id: id,
-            category: "Live Shadow Eval",
-            prompt: promptText,
-            context: sandboxContext,
-            baseline_model: baselineModel,
-            candidate_model: candidateModel,
-            block_threshold: blockThreshold,
-            review_threshold: reviewThreshold,
-            latency_limit_ms: latencyLimitMs,
-          }),
-        });
-        if (res.ok) {
-          const apiCase = (await res.json()) as EvalCaseResult;
-          setIsEvaluating(false);
-          setActivePipelineStage("gate");
-          setCommandInput("");
-          injectCaseRecord(apiCase, `API Eval: ${id}`, "Live API");
-          return;
-        }
-      } catch {}
-    }
+    try {
+      const res = await fetch(`${API_BASE}/api/evaluate`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          case_id: id,
+          category: "Live Shadow Eval",
+          prompt: promptText,
+          context: sandboxContext,
+          baseline_model: baselineModel,
+          candidate_model: candidateModel,
+          block_threshold: blockThreshold,
+          review_threshold: reviewThreshold,
+          latency_limit_ms: latencyLimitMs,
+        }),
+      });
+      if (res.ok) {
+        const apiCase = (await res.json()) as EvalCaseResult;
+        setIsEvaluating(false);
+        setActivePipelineStage("gate");
+        setCommandInput("");
+        injectCaseRecord(apiCase, `API Eval: ${id}`, "Live API");
+        return;
+      }
+    } catch {}
 
     const fallbackCase = buildFallbackCase(id, promptText);
     setIsEvaluating(false);
@@ -972,7 +971,7 @@ export default function App() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `aegis-eval-${data.runtime.github_sha || "report"}.json`;
+    a.download = `aegis-eval-${data.runtime?.github_sha || "report"}.json`;
     a.click();
     URL.revokeObjectURL(url);
     notify("Exported telemetry report JSON");
@@ -984,13 +983,11 @@ export default function App() {
       ...prev,
       [caseId]: { decision, approval },
     }));
-    if (API_BASE) {
-      fetch(`${API_BASE}/api/cases/${encodeURIComponent(caseId)}/decision`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ decision, human_approval: approval }),
-      }).catch(() => {});
-    }
+    fetch(`${API_BASE}/api/cases/${encodeURIComponent(caseId)}/decision`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ decision, human_approval: approval }),
+    }).catch(() => {});
     notify(`Override on ${caseId} -> ${decision}`);
   };
 
@@ -1101,10 +1098,10 @@ export default function App() {
 
         <div className="lab10-footer">
           <div className="lab10-runtime-line">
-            Run #{data.runtime.github_run_id} · {data.runtime.region}
+            Run #{data?.runtime?.github_run_id ?? "local"} · {data?.runtime?.region ?? "us-east1"}
           </div>
           <code>
-            {data.runtime.github_sha} · {data.runtime.task_definition}
+            {data?.runtime?.github_sha ?? "gcp"} · {data?.runtime?.task_definition ?? "aegis-eval-api"}
           </code>
         </div>
       </aside>
@@ -1114,7 +1111,7 @@ export default function App() {
           <div className="lab10-crumbs">
             <span className="lab10-title-lockup">Shadow Symmetry &amp; Release Governance</span>
             <span className="lab10-sep">/</span>
-            <span className="lab10-cluster">{data.runtime.cluster}</span>
+            <span className="lab10-cluster">{data?.runtime?.cluster ?? "aegis-eval-gcp"}</span>
             <span className="lab10-mode">{dataSourceLabel}</span>
             <span className="lab10-models">
               {baselineModel} -&gt; {candidateModel}
