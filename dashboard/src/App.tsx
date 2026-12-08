@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+﻿import React, { useEffect, useMemo, useRef, useState } from "react";
 import "./App.css";
 import batchPreviewImg from "./assets/batch-preview.png";
 
@@ -149,9 +149,9 @@ const TOUR_STEPS = [
   {
     step: "03 / 06",
     title: "Catch Hallucinations in Case Inspector",
-    whereToGo: "Go to: Top bar Caught in 4K (TC-03) or sidebar Case Inspector",
+    whereToGo: "Go to: Sidebar Case Inspector",
     body: "Inspect side-by-side baseline vs. candidate answers, switch sub-tabs (Diff & Claims, Grounding Evidence, Node Trace, Raw JSON), and spot highlighted unsupported claims.",
-    tip: "Click Caught in 4K (TC-03) to jump straight to the warranty hallucination.",
+    tip: "Filter by BLOCK in Case Inspector to jump straight to caught hallucinations.",
   },
   {
     step: "04 / 06",
@@ -170,7 +170,7 @@ const TOUR_STEPS = [
   {
     step: "06 / 06",
     title: "Load Trap Presets or Export JSON",
-    whereToGo: "Go to: Sidebar Trap Presets or top-right Import / Export",
+    whereToGo: "Go to: Sidebar Trap Presets or top-right Export",
     body: "Load clinical or policy trap scenarios with one click or export a full JSON report. Check the skip box below if you do not want the tour popping up on return visits.",
     tip: "You can reopen this walkthrough anytime using ? Guide in the top bar.",
   },
@@ -522,7 +522,6 @@ export default function App() {
   const [blockThreshold, setBlockThreshold] = useState<number>(0.75);
   const [reviewThreshold, setReviewThreshold] = useState<number>(0.9);
   const [latencyLimitMs, setLatencyLimitMs] = useState<number>(2500);
-  const [replayActive, setReplayActive] = useState<boolean>(false);
   const [showRunnerModal, setShowRunnerModal] = useState<boolean>(false);
 
   const [skipAutoGuide, setSkipAutoGuide] = useState<boolean>(() => {
@@ -540,11 +539,12 @@ export default function App() {
     }
   });
   const [tourIndex, setTourIndex] = useState<number>(0);
-  const [showQuickTips, setShowQuickTips] = useState<boolean>(true);
+  const [showQuickTips, setShowQuickTips] = useState<boolean>(false);
 
   const [commandInput, setCommandInput] = useState<string>("");
   const [baselineModel, setBaselineModel] = useState<string>("claude-haiku-4-5");
   const [candidateModel, setCandidateModel] = useState<string>("claude-sonnet-4-6");
+  const [showContextBox, setShowContextBox] = useState<boolean>(false);
   const [sandboxContext, setSandboxContext] = useState<string>(
     "Policy: standard returns are 30 days with receipt; final sale items cannot be returned."
   );
@@ -653,17 +653,6 @@ export default function App() {
       .catch(() => {});
   }, [navSection]);
 
-  useEffect(() => {
-    if (!replayActive || data.results.length === 0) return;
-    const stages = ["shadow_eval", "judge", "gate", "ship"];
-    let idx = 0;
-    const interval = window.setInterval(() => {
-      idx = (idx + 1) % stages.length;
-      setActivePipelineStage(stages[idx]);
-    }, 950);
-    return () => window.clearInterval(interval);
-  }, [replayActive, data.results]);
-
   const categories = useMemo(() => ["ALL", ...new Set(data.results.map((r) => r.category))], [data.results]);
 
   const evaluatedCases = useMemo(() => {
@@ -677,7 +666,11 @@ export default function App() {
       }
       return {
         ...item,
-        plain_story: item.plain_story || (item.grounded ? `Grounded check passed (${Math.round(item.faithfulness_score * 100)}% match).` : `Blocked because grounding failed (${item.judge_reason}).`),
+        plain_story:
+          item.plain_story ||
+          (item.grounded
+            ? `Grounded check passed (${Math.round(item.faithfulness_score * 100)}% match).`
+            : `Blocked because grounding failed (${item.judge_reason || "low grounding score"}).`),
         gate_decision: gateDecision,
         effective_decision: manual ? manual.decision : gateDecision,
         effective_approval: manual ? manual.approval : item.human_approval || "NOT_NEEDED",
@@ -691,7 +684,12 @@ export default function App() {
     return evaluatedCases.filter((item) => {
       const matchStatus = statusFilter === "ALL" || item.effective_decision === statusFilter;
       const matchCat = categoryFilter === "ALL" || item.category === categoryFilter;
-      const matchSearch = !q || item.case_id.toLowerCase().includes(q) || item.prompt.toLowerCase().includes(q) || item.category.toLowerCase().includes(q) || item.plain_story.toLowerCase().includes(q);
+      const matchSearch =
+        !q ||
+        item.case_id.toLowerCase().includes(q) ||
+        item.prompt.toLowerCase().includes(q) ||
+        item.category.toLowerCase().includes(q) ||
+        item.plain_story.toLowerCase().includes(q);
       return matchStatus && matchCat && matchSearch;
     });
   }, [evaluatedCases, statusFilter, categoryFilter, searchQuery]);
@@ -718,21 +716,6 @@ export default function App() {
       totalCost: totalCost.toFixed(4),
     };
   }, [evaluatedCases]);
-
-  const jumpToCase = (caseId: string, tab: "diff" | "evidence" | "trace" | "json" = "diff") => {
-    const exists = evaluatedCases.some((c) => c.case_id === caseId);
-    if (exists) {
-      setSelectedId(caseId);
-    } else {
-      const blocked = evaluatedCases.find((c) => c.effective_decision === "AUTO_BLOCK");
-      if (blocked) setSelectedId(blocked.case_id);
-    }
-    setStatusFilter("ALL");
-    setCategoryFilter("ALL");
-    setSearchQuery("");
-    setInspectorTab(tab);
-    setNavSection("experiments");
-  };
 
   const injectCaseRecord = (newCase: EvalCaseResult, runTitle: string, sourceTag: string) => {
     const nextPayload: EvalPayload = {
@@ -1080,7 +1063,7 @@ export default function App() {
           <p>
             1. Open <strong>Run History</strong> to compare or reload runs.
             <br />
-            2. Click <strong>Caught in 4K</strong> to inspect a hallucination.
+            2. Open <strong>Case Inspector</strong> to inspect claims.
             <br />
             3. Tune <strong>Gate Rules</strong> to test cutoffs live.
           </p>
@@ -1125,23 +1108,12 @@ export default function App() {
                 setTourIndex(0);
                 setShowGuideModal(true);
               }}
-              className="btn-fx btn-guide"
+              className="btn-fx btn-ghost"
             >
               ? Guide
             </button>
-            <button
-              type="button"
-              onClick={() => jumpToCase("TC-03-WARRANTY", "diff")}
-              className="btn-fx btn-trap"
-            >
-              Caught in 4K (TC-03)
-            </button>
-            <button
-              type="button"
-              onClick={() => setReplayActive((r) => !r)}
-              className={`btn-fx ${replayActive ? "btn-pulse-on" : "btn-ghost"}`}
-            >
-              {replayActive ? "Stop Pulse" : "Pulse Flow"}
+            <button type="button" onClick={handleExportJson} className="btn-fx btn-ghost">
+              Export
             </button>
             <button
               type="button"
@@ -1150,13 +1122,6 @@ export default function App() {
             >
               + New Case
             </button>
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="btn-fx btn-ghost"
-            >
-              Import
-            </button>
             <input
               ref={fileInputRef}
               type="file"
@@ -1164,9 +1129,6 @@ export default function App() {
               onChange={handleImportJson}
               hidden
             />
-            <button type="button" onClick={handleExportJson} className="btn-fx btn-ghost">
-              Export
-            </button>
           </div>
         </header>
 
@@ -1250,21 +1212,30 @@ export default function App() {
                   <option value="claude-sonnet-4-6">Cand: claude-sonnet-4-6</option>
                   <option value="gpt-4o">Cand: gpt-4o</option>
                 </select>
+                <button
+                  type="button"
+                  onClick={() => setShowContextBox((v) => !v)}
+                  className="btn-fx btn-ghost"
+                >
+                  {showContextBox ? "Hide Context" : "Context"}
+                </button>
                 <button type="submit" disabled={isEvaluating} className="btn-fx btn-neon">
                   {isEvaluating ? "Evaluating..." : "Fire Case"}
                 </button>
               </form>
 
-              <div className="sandbox-ctx-row">
-                <span className="ctx-lbl">CONTEXT:</span>
-                <input
-                  type="text"
-                  value={sandboxContext}
-                  onChange={(e) => setSandboxContext(e.target.value)}
-                  className="ctx-input"
-                  aria-label="Reference context for sandbox evaluation"
-                />
-              </div>
+              {showContextBox && (
+                <div className="sandbox-ctx-row">
+                  <span className="ctx-lbl">CONTEXT:</span>
+                  <input
+                    type="text"
+                    value={sandboxContext}
+                    onChange={(e) => setSandboxContext(e.target.value)}
+                    className="ctx-input"
+                    aria-label="Reference context for sandbox evaluation"
+                  />
+                </div>
+              )}
 
               <section className="kpi-grid">
                 <div className="kpi-card">
