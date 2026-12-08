@@ -14,6 +14,7 @@ const NEAT_DEPTH_STYLES = `
   }
   .lab10-sidebar {
     padding: 20px 18px !important;
+    background-color: #120f24 !important;
     border: 1.5px solid rgba(129, 140, 248, 0.28) !important;
     border-radius: 18px !important;
     box-shadow:
@@ -24,6 +25,7 @@ const NEAT_DEPTH_STYLES = `
     gap: 18px !important;
   }
   .lab10-topbar {
+    background-color: #141127 !important;
     border: 1.5px solid rgba(148, 163, 184, 0.24) !important;
     border-radius: 16px !important;
     padding: 14px 22px !important;
@@ -36,7 +38,7 @@ const NEAT_DEPTH_STYLES = `
     gap: 20px !important;
     border: 1.5px solid rgba(148, 163, 184, 0.18) !important;
     border-radius: 18px !important;
-    background: rgba(15, 13, 30, 0.65);
+    background-color: #0e0c1d !important;
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.05),
       0 20px 44px -16px rgba(2, 2, 8, 0.88) !important;
@@ -45,9 +47,8 @@ const NEAT_DEPTH_STYLES = `
     gap: 20px !important;
   }
   .panel,
-  .kpi-card,
-  .box-card,
-  .flow-node {
+  .box-card {
+    background-color: #151229 !important;
     border: 1.5px solid rgba(148, 163, 184, 0.26) !important;
     border-radius: 16px !important;
     box-shadow:
@@ -57,31 +58,62 @@ const NEAT_DEPTH_STYLES = `
   .panel {
     padding: 22px 26px !important;
   }
-  .kpi-card {
-    padding: 18px 20px !important;
-  }
   .flow-node {
     padding: 16px 18px !important;
-    transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    background-color: #16132b !important;
+    border: 1.5px solid rgba(148, 163, 184, 0.26) !important;
+    border-radius: 16px !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.075),
+      0 14px 30px -12px rgba(3, 2, 12, 0.85) !important;
+    transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
   }
   .flow-node:hover {
     transform: translateY(-2px);
+    background-color: #1b1736 !important;
     border-color: rgba(34, 211, 238, 0.55) !important;
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.1),
       0 16px 32px -10px rgba(34, 211, 238, 0.22) !important;
   }
   .flow-node.active {
-    border-color: rgba(129, 140, 248, 0.78) !important;
+    background-color: #211c45 !important;
+    border-color: rgba(129, 140, 248, 0.85) !important;
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.12),
-      0 0 0 1px rgba(129, 140, 248, 0.32),
-      0 16px 34px -10px rgba(99, 102, 241, 0.35) !important;
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      0 0 0 1px rgba(129, 140, 248, 0.35),
+      0 16px 34px -10px rgba(99, 102, 241, 0.38) !important;
+  }
+  .kpi-card {
+    padding: 18px 20px !important;
+    background-color: #17142e !important;
+    border: 1.5px solid rgba(148, 163, 184, 0.26) !important;
+    border-radius: 16px !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.075),
+      0 14px 30px -12px rgba(3, 2, 12, 0.85) !important;
+  }
+  .kpi-grid .kpi-card:nth-child(1) {
+    background-color: #12212e !important;
+    border-left: 4px solid #22d3ee !important;
+  }
+  .kpi-grid .kpi-card:nth-child(2) {
+    background-color: #122622 !important;
+    border-left: 4px solid #34d399 !important;
+  }
+  .kpi-grid .kpi-card:nth-child(3) {
+    background-color: #191836 !important;
+    border-left: 4px solid #818cf8 !important;
+  }
+  .kpi-grid .kpi-card:nth-child(4) {
+    background-color: #241c18 !important;
+    border-left: 4px solid #f59e0b !important;
   }
   .sandbox-bar,
   .sandbox-ctx-row {
     padding: 12px 16px !important;
-    border: 1.5px solid rgba(129, 140, 248, 0.3) !important;
+    background-color: #191532 !important;
+    border: 1.5px solid rgba(129, 140, 248, 0.32) !important;
     border-radius: 14px !important;
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.07),
@@ -99,7 +131,7 @@ const NEAT_DEPTH_STYLES = `
     padding: 14px 12px !important;
   }
   .clean-table tbody tr:hover {
-    background: rgba(129, 140, 248, 0.07);
+    background-color: rgba(129, 140, 248, 0.09);
   }
   .lab10-workspace-footer {
     border-top: 1.5px solid rgba(148, 163, 184, 0.18);
@@ -1926,19 +1958,4 @@ export default function App() {
               <label className="field-lbl">Category<input value={customCategory} onChange={(e) => setCustomCategory(e.target.value)} /></label>
             </div>
             <label className="field-lbl">Prompt<input value={customPrompt} onChange={(e) => setCustomPrompt(e.target.value)} required /></label>
-            <label className="field-lbl">Source Context<textarea rows={2} value={customContext} onChange={(e) => setCustomContext(e.target.value)} required /></label>
-            <label className="field-lbl">Candidate Answer<textarea rows={2} value={customAnswer} onChange={(e) => setCustomAnswer(e.target.value)} required /></label>
-            <div className="two-col">
-              <label className="field-lbl">Faithfulness ({customScore.toFixed(2)})<input type="range" min={0} max={1} step={0.01} value={customScore} onChange={(e) => setCustomScore(parseFloat(e.target.value))} /></label>
-              <label className="check-lbl"><input type="checkbox" checked={customGrounded} onChange={(e) => setCustomGrounded(e.target.checked)} /><span>Grounded in context</span></label>
-            </div>
-            <div className="modal-foot">
-              <button type="button" onClick={() => setShowRunnerModal(false)} className="btn-fx btn-ghost">Cancel</button>
-              <button type="submit" className="btn-fx btn-neon">Add Case</button>
-            </div>
-          </form>
-        </div>
-      )}
-    </div>
-  );
-}
+            <label className="field-lbl">Source Context<textarea rows={2} value={customContext} onChange={(e) => setCustomContext
